@@ -456,4 +456,1069 @@ footer {
     <button id="logoutBtn"
             class="secondary"
             type="button">
-      
+      Déconnexion
+    </button>
+
+    <div class="panel">
+
+      <h3>Modifier les textes du site</h3>
+
+      <form id="settingsForm">
+        <div id="settingsFields"></div>
+        <button type="submit">Enregistrer les textes</button>
+      </form>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>Ajouter des photographies</h3>
+
+      <form id="uploadForm">
+
+        <div class="row">
+          <label for="albumName">Nom de l'album</label>
+
+          <input id="albumName"
+                 value="Inde 2026"
+                 maxlength="100"
+                 required>
+        </div>
+
+        <div class="row">
+          <label for="photoFiles">Photographies</label>
+
+          <input id="photoFiles"
+                 type="file"
+                 accept="image/jpeg,image/png,image/webp"
+                 multiple
+                 required>
+        </div>
+
+        <button id="uploadBtn" type="submit">
+          Publier les photos
+        </button>
+
+      </form>
+
+      <p class="note">
+        Les nouvelles photographies sont optimisées
+        à 2 560 pixels maximum sur leur côté le plus long.
+        Les proportions sont conservées.
+      </p>
+
+    </div>
+
+    <div class="panel">
+
+      <h3>Gérer les photographies et les albums</h3>
+
+      <div id="managePhotos"></div>
+
+    </div>
+
+  </section>
+
+  <p id="adminStatus" role="status"></p>
+
+</dialog>
+
+<script>
+"use strict";
+
+/* =========================================
+   CONFIGURATION SUPABASE
+========================================= */
+
+const CONFIG = {
+  url: "https://gavfdcomhtdshqdeyxkl.supabase.co",
+  key: "sb_publishable_53DKIAtAyv2WS_gwmpE_BQ_6UF3LwCe"
+};
+
+const configured =
+  CONFIG.url.startsWith("https://") &&
+  CONFIG.key.startsWith("sb_publishable_");
+
+const $ = id => document.getElementById(id);
+
+let photos = [];
+let session = null;
+
+/* =========================================
+   TEXTES PERSONNALISABLES
+========================================= */
+
+const defaults = {
+  siteName: "MY WORDVIEW",
+  siteSubtitle: "PHOTO JOURNAL",
+  tagline: "Travel • Moments • Encounters",
+  heading: "Le monde en images.",
+  welcome:
+    "Welcome to my personal photo gallery. " +
+    "Places, light, and moments to share. " +
+    "Click on a photograph to discover its story " +
+    "and leave a comment.",
+  footerText: "© MY WORDVIEW • Galerie partagée par lien",
+  adminBtn: "Espace photographe",
+  shareBtn: "Partager le lien",
+  commentsTitle: "Commentaires",
+  publishComment: "Publier mon commentaire"
+};
+
+const labels = {
+  siteName: "Nom du site",
+  siteSubtitle: "Sous-titre",
+  tagline: "Accroche",
+  heading: "Grand titre",
+  welcome: "Texte de bienvenue",
+  footerText: "Pied de page",
+  adminBtn: "Bouton administrateur",
+  shareBtn: "Bouton de partage",
+  commentsTitle: "Titre des commentaires",
+  publishComment: "Bouton de publication des commentaires"
+};
+
+let settings = { ...defaults };
+
+/* =========================================
+   OUTILS
+========================================= */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]
+  );
+}
+
+function errorMessage(error) {
+  return error instanceof Error
+    ? error.message
+    : String(error);
+}
+
+function setMessage(id, text) {
+  $(id).textContent = text;
+}
+
+function headers(extra = {}) {
+  return {
+    apikey: CONFIG.key,
+    ...(session
+      ? { Authorization: "Bearer " + session.access_token }
+      : {}),
+    ...extra
+  };
+}
+
+async function api(path, options = {}) {
+  if (!configured) {
+    throw new Error("Configuration Supabase manquante.");
+  }
+
+  const response = await fetch(CONFIG.url + path, {
+    ...options,
+    headers: headers({
+      "Content-Type": "application/json",
+      ...options.headers
+    })
+  });
+
+  const text = await response.text();
+
+  if (!response.ok) {
+    let detail = text;
+
+    try {
+      const data = JSON.parse(text);
+      detail = data.message || data.error_description || text;
+    } catch {}
+
+    throw new Error(
+      "HTTP " + response.status + " : " + detail
+    );
+  }
+
+  return text ? JSON.parse(text) : null;
+}
+
+function photoURL(path) {
+  return CONFIG.url +
+    "/storage/v1/object/public/photos/" +
+    path.split("/").map(encodeURIComponent).join("/");
+}
+
+/* =========================================
+   IDENTIFIANT VISITEUR
+========================================= */
+
+function visitorId() {
+  let id = localStorage.getItem("mywordview_visitor");
+
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem("mywordview_visitor", id);
+  }
+
+  return id;
+}
+
+/* =========================================
+   TEXTES
+========================================= */
+
+function createSettingsForm() {
+  const container = $("settingsFields");
+
+  Object.keys(defaults).forEach(key => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const label = document.createElement("label");
+    label.htmlFor = "edit_" + key;
+    label.textContent = labels[key];
+
+    const input = key === "welcome"
+      ? document.createElement("textarea")
+      : document.createElement("input");
+
+    input.id = "edit_" + key;
+    input.maxLength = key === "welcome" ? 2000 : 250;
+    input.required = true;
+
+    row.append(label, input);
+    container.append(row);
+  });
+}
+
+function applySettings() {
+  Object.keys(defaults).forEach(key => {
+    $(key).textContent = settings[key] ?? defaults[key];
+
+    const input = $("edit_" + key);
+    if (input) {
+      input.value = settings[key] ?? defaults[key];
+    }
+  });
+
+  document.title = settings.siteName + " | Private Gallery";
+}
+
+async function loadSettings() {
+  try {
+    const rows = await api(
+      "/rest/v1/site_settings?select=content&id=eq.1"
+    );
+
+    if (rows.length && rows[0].content) {
+      settings = { ...defaults, ...rows[0].content };
+    }
+
+    applySettings();
+  } catch (error) {
+    setMessage(
+      "status",
+      "Erreur de chargement des textes : " +
+      errorMessage(error)
+    );
+  }
+}
+
+$("settingsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const content = {};
+
+  Object.keys(defaults).forEach(key => {
+    content[key] = $("edit_" + key).value.trim();
+  });
+
+  if (Object.values(content).some(value => !value)) return;
+
+  try {
+    await api("/rest/v1/site_settings?id=eq.1", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ content })
+    });
+
+    settings = content;
+    applySettings();
+
+    setMessage("adminStatus", "Textes enregistrés.");
+  } catch (error) {
+    setMessage("adminStatus", errorMessage(error));
+  }
+});
+
+/* =========================================
+   PHOTOS
+========================================= */
+
+async function loadPhotos() {
+  try {
+    photos = await api(
+      "/rest/v1/photos?select=*&order=created_at.desc"
+    );
+
+    renderGallery();
+
+    setMessage("status", "");
+  } catch (error) {
+    setMessage(
+      "status",
+      "Impossible de charger les photos : " +
+      errorMessage(error)
+    );
+  }
+}
+
+/* =========================================
+   J'AIME
+========================================= */
+
+async function loadLikes(photoId, countElement, button) {
+  try {
+    const rows = await api(
+      "/rest/v1/photo_likes?select=visitor_id" +
+      "&photo_id=eq." + encodeURIComponent(photoId)
+    );
+
+    countElement.textContent =
+      rows.length + " J'aime";
+
+    const liked = rows.some(
+      row => row.visitor_id === visitorId()
+    );
+
+    button.classList.toggle("liked", liked);
+    button.disabled = liked;
+
+    button.setAttribute(
+      "aria-pressed",
+      liked ? "true" : "false"
+    );
+  } catch (error) {
+    countElement.textContent = "J'aime indisponible";
+  }
+}
+
+async function likePhoto(photoId, countElement, button) {
+  button.disabled = true;
+
+  try {
+    await api("/rest/v1/photo_likes", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        photo_id: photoId,
+        visitor_id: visitorId()
+      })
+    });
+
+    await loadLikes(photoId, countElement, button);
+  } catch (error) {
+    await loadLikes(photoId, countElement, button);
+  }
+}
+
+/* =========================================
+   TELECHARGEMENT
+========================================= */
+
+async function downloadPhoto(photo, button) {
+  button.disabled = true;
+
+  try {
+    const response = await fetch(photoURL(photo.path));
+
+    if (!response.ok) {
+      throw new Error("Téléchargement impossible.");
+    }
+
+    const blob = await response.blob();
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "MY-WORDVIEW-" + photo.id + ".jpg";
+
+    document.body.append(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (error) {
+    alert(errorMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+}
+
+/* =========================================
+   COMMENTAIRES DIRECTEMENT SOUS LES PHOTOS
+========================================= */
+
+function createCommentsArea(photo) {
+  const area = document.createElement("section");
+  area.className = "comments-area";
+
+  const heading = document.createElement("h3");
+  heading.textContent = settings.commentsTitle;
+
+  const list = document.createElement("div");
+  list.className = "comments-list";
+
+  const form = document.createElement("form");
+  form.className = "comment-form";
+
+  const name = document.createElement("input");
+  name.placeholder = "Votre prénom";
+  name.maxLength = 40;
+  name.required = true;
+  name.setAttribute("aria-label", "Votre prénom");
+
+  const body = document.createElement("textarea");
+  body.placeholder = "Votre commentaire";
+  body.maxLength = 1000;
+  body.required = true;
+  body.setAttribute("aria-label", "Votre commentaire");
+
+  const submit = document.createElement("button");
+  submit.type = "submit";
+  submit.textContent = settings.publishComment;
+
+  const status = document.createElement("p");
+  status.className = "comment-status";
+  status.setAttribute("role", "status");
+
+  form.append(name, body, submit);
+
+  async function refreshComments() {
+    try {
+      const rows = await api(
+        "/rest/v1/comments?select=*" +
+        "&photo_id=eq." + encodeURIComponent(photo.id) +
+        "&order=created_at.asc"
+      );
+
+      list.replaceChildren();
+
+      if (!rows.length) {
+        const empty = document.createElement("p");
+        empty.className = "note";
+        empty.textContent = "Soyez le premier à commenter.";
+        list.append(empty);
+      }
+
+      rows.forEach(comment => {
+        const box = document.createElement("div");
+        box.className = "comment";
+
+        const author = document.createElement("strong");
+        author.textContent = comment.name;
+
+        const date = document.createElement("small");
+        date.textContent = new Date(
+          comment.created_at
+        ).toLocaleDateString("fr-FR");
+
+        const text = document.createElement("p");
+        text.textContent = comment.body;
+
+        box.append(author, date, text);
+
+        if (session) {
+          const remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "secondary";
+          remove.textContent = "Supprimer";
+
+          remove.onclick = async () => {
+            if (!confirm("Supprimer ce commentaire ?")) return;
+
+            try {
+              await api(
+                "/rest/v1/comments?id=eq." +
+                encodeURIComponent(comment.id),
+                { method: "DELETE" }
+              );
+
+              await refreshComments();
+            } catch (error) {
+              status.textContent = errorMessage(error);
+            }
+          };
+
+          box.append(remove);
+        }
+
+        list.append(box);
+      });
+    } catch (error) {
+      status.textContent =
+        "Impossible de charger les commentaires : " +
+        errorMessage(error);
+    }
+  }
+
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    const visitorName = name.value.trim();
+    const commentBody = body.value.trim();
+
+    if (!visitorName || !commentBody) return;
+
+    submit.disabled = true;
+
+    try {
+      await api("/rest/v1/comments", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          photo_id: photo.id,
+          name: visitorName,
+          body: commentBody
+        })
+      });
+
+      body.value = "";
+      status.textContent = "Commentaire publié.";
+
+      await refreshComments();
+    } catch (error) {
+      status.textContent =
+        "Publication impossible : " + errorMessage(error);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  area.append(heading, list, form, status);
+
+  refreshComments();
+
+  return area;
+}
+
+/* =========================================
+   GALERIE EN UNE SEULE COLONNE
+========================================= */
+
+function renderGallery() {
+  const filter = $("albumFilter");
+  const current = filter.value;
+
+  const albums = [
+    ...new Set(photos.map(photo => photo.album))
+  ].sort();
+
+  filter.replaceChildren(
+    new Option("Tous les albums", "")
+  );
+
+  albums.forEach(album => {
+    filter.add(new Option(album, album));
+  });
+
+  filter.value = albums.includes(current) ? current : "";
+
+  const gallery = $("gallery");
+  gallery.replaceChildren();
+
+  const visible = photos.filter(photo =>
+    !filter.value || photo.album === filter.value
+  );
+
+  if (!visible.length) {
+    const empty = document.createElement("div");
+    empty.className = "panel";
+    empty.textContent =
+      "Les premières photographies apparaîtront ici.";
+    gallery.append(empty);
+  }
+
+  visible.forEach(photo => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    /* PHOTO */
+
+    const imageButton = document.createElement("button");
+    imageButton.type = "button";
+    imageButton.className = "photo-button";
+    imageButton.setAttribute(
+      "aria-label",
+      "Agrandir la photographie"
+    );
+
+    const image = document.createElement("img");
+    image.src = photoURL(photo.path);
+    image.alt = "Photographie de la galerie";
+    image.loading = "lazy";
+
+    imageButton.append(image);
+
+    imageButton.onclick = () => {
+      $("largePhoto").src = photoURL(photo.path);
+      $("photoDialog").showModal();
+    };
+
+    /* ACTIONS */
+
+    const actions = document.createElement("div");
+    actions.className = "photo-actions";
+
+    const likeButton = document.createElement("button");
+    likeButton.type = "button";
+    likeButton.className = "like-button";
+    likeButton.textContent = "❤️ J'aime";
+    likeButton.setAttribute(
+      "aria-label",
+      "J'aime cette photographie"
+    );
+
+    const count = document.createElement("span");
+    count.className = "like-count";
+    count.textContent = "Chargement...";
+
+    likeButton.onclick = () =>
+      likePhoto(photo.id, count, likeButton);
+
+    const download = document.createElement("button");
+    download.type = "button";
+    download.className = "secondary";
+    download.textContent = "⬇ Télécharger";
+
+    download.onclick = () =>
+      downloadPhoto(photo, download);
+
+    actions.append(likeButton, count, download);
+
+    /* COMMENTAIRES */
+
+    const comments = createCommentsArea(photo);
+
+    card.append(imageButton, actions, comments);
+    gallery.append(card);
+
+    loadLikes(photo.id, count, likeButton);
+  });
+
+  renderManagePhotos();
+}
+
+$("albumFilter").addEventListener("change", () => {
+  renderGallery();
+});
+
+/* =========================================
+   PLEIN ECRAN
+========================================= */
+
+$("closePhoto").addEventListener("click", () => {
+  $("photoDialog").close();
+});
+
+$("photoDialog").addEventListener("close", () => {
+  $("largePhoto").removeAttribute("src");
+});
+
+/* =========================================
+   OPTIMISATION DES IMAGES
+========================================= */
+
+async function optimizeImage(file) {
+  const bitmap = await createImageBitmap(file);
+
+  try {
+    const maxSize = 2560;
+
+    const ratio = Math.min(
+      1,
+      maxSize / Math.max(bitmap.width, bitmap.height)
+    );
+
+    const width = Math.max(
+      1,
+      Math.round(bitmap.width * ratio)
+    );
+
+    const height = Math.max(
+      1,
+      Math.round(bitmap.height * ratio)
+    );
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+
+    const context = canvas.getContext("2d");
+
+    if (!context) {
+      throw new Error("Optimisation impossible.");
+    }
+
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+
+    context.drawImage(bitmap, 0, 0, width, height);
+
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(
+        result => result
+          ? resolve(result)
+          : reject(new Error("Conversion impossible.")),
+        "image/jpeg",
+        0.88
+      );
+    });
+
+    return blob;
+  } finally {
+    bitmap.close();
+  }
+}
+
+/* =========================================
+   ADMINISTRATION
+========================================= */
+
+$("adminBtn").addEventListener("click", () => {
+  $("adminDialog").showModal();
+});
+
+$("closeAdmin").addEventListener("click", () => {
+  $("adminDialog").close();
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  setMessage("adminStatus", "Connexion en cours...");
+
+  try {
+    const result = await api(
+      "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          email: $("email").value.trim(),
+          password: $("password").value
+        })
+      }
+    );
+
+    if (!result.access_token) {
+      throw new Error("Session invalide.");
+    }
+
+    session = result;
+
+    const allowed = await api(
+      "/rest/v1/rpc/is_site_admin",
+      {
+        method: "POST",
+        body: "{}"
+      }
+    );
+
+    if (allowed !== true) {
+      throw new Error("Compte non autorisé.");
+    }
+
+    $("password").value = "";
+
+    $("loginSection").classList.add("hidden");
+    $("adminSection").classList.remove("hidden");
+
+    setMessage("adminStatus", "Connexion réussie.");
+
+    renderManagePhotos();
+    renderGallery();
+
+  } catch (error) {
+    session = null;
+
+    setMessage(
+      "adminStatus",
+      "Connexion refusée : " + errorMessage(error)
+    );
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  session = null;
+
+  $("adminSection").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+
+  setMessage("adminStatus", "Déconnecté.");
+
+  renderGallery();
+});
+
+/* =========================================
+   AJOUT DE PHOTOS
+========================================= */
+
+$("uploadForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!session) return;
+
+  const files = [...$("photoFiles").files];
+  const album = $("albumName").value.trim();
+
+  const button = $("uploadBtn");
+  button.disabled = true;
+
+  let uploaded = 0;
+
+  try {
+    for (const file of files) {
+      if (![
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ].includes(file.type)) {
+        throw new Error("Format non accepté : " + file.name);
+      }
+
+      setMessage(
+        "adminStatus",
+        "Optimisation : " + file.name
+      );
+
+      const optimized = await optimizeImage(file);
+
+      const id = crypto.randomUUID();
+
+      const path =
+        session.user.id + "/" + id + ".jpg";
+
+      setMessage(
+        "adminStatus",
+        "Transfert " + (uploaded + 1) +
+        "/" + files.length
+      );
+
+      const upload = await fetch(
+        CONFIG.url +
+        "/storage/v1/object/photos/" +
+        path.split("/").map(encodeURIComponent).join("/"),
+        {
+          method: "POST",
+          headers: headers({
+            "Content-Type": "image/jpeg",
+            "x-upsert": "false"
+          }),
+          body: optimized
+        }
+      );
+
+      if (!upload.ok) {
+        throw new Error(await upload.text());
+      }
+
+      await api("/rest/v1/photos", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          id,
+          album,
+          title: file.name,
+          description: "",
+          path
+        })
+      });
+
+      uploaded++;
+    }
+
+    $("uploadForm").reset();
+    $("albumName").value = album;
+
+    await loadPhotos();
+
+    setMessage(
+      "adminStatus",
+      uploaded + " photographie(s) publiée(s)."
+    );
+
+  } catch (error) {
+    setMessage(
+      "adminStatus",
+      uploaded + " photographie(s) publiée(s). " +
+      errorMessage(error)
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* =========================================
+   GESTION DES PHOTOS ET ALBUMS
+========================================= */
+
+function renderManagePhotos() {
+  if (!session) return;
+
+  const container = $("managePhotos");
+  container.replaceChildren();
+
+  if (!photos.length) {
+    container.innerHTML =
+      '<p class="note">Aucune photographie.</p>';
+  }
+
+  photos.forEach(photo => {
+    const row = document.createElement("div");
+    row.className = "manage-row";
+
+    const label = document.createElement("p");
+    label.textContent = photo.title;
+
+    const album = document.createElement("input");
+    album.value = photo.album;
+    album.maxLength = 100;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Modifier l'album";
+
+    save.onclick = async () => {
+      const newAlbum = album.value.trim();
+
+      if (!newAlbum) return;
+
+      try {
+        await api(
+          "/rest/v1/photos?id=eq." +
+          encodeURIComponent(photo.id),
+          {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({
+              album: newAlbum
+            })
+          }
+        );
+
+        await loadPhotos();
+
+        setMessage(
+          "adminStatus",
+          "Album modifié."
+        );
+      } catch (error) {
+        setMessage("adminStatus", errorMessage(error));
+      }
+    };
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary";
+    remove.textContent = "Supprimer";
+
+    remove.onclick = async () => {
+      if (!confirm("Supprimer cette photographie ?")) return;
+
+      try {
+        const response = await fetch(
+          CONFIG.url +
+          "/storage/v1/object/photos/" +
+          photo.path.split("/")
+            .map(encodeURIComponent).join("/"),
+          {
+            method: "DELETE",
+            headers: headers()
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+
+        await api(
+          "/rest/v1/photos?id=eq." +
+          encodeURIComponent(photo.id),
+          { method: "DELETE" }
+        );
+
+        await loadPhotos();
+
+        setMessage(
+          "adminStatus",
+          "Photographie supprimée."
+        );
+      } catch (error) {
+        setMessage("adminStatus", errorMessage(error));
+      }
+    };
+
+    actions.append(save, remove);
+    row.append(label, album, actions);
+    container.append(row);
+  });
+}
+
+/* =========================================
+   PARTAGE
+========================================= */
+
+$("shareBtn").addEventListener("click", async () => {
+  if (location.protocol === "file:") {
+    setMessage(
+      "status",
+      "Publie d'abord le site sur GitHub Pages."
+    );
+    return;
+  }
+
+  const url = location.origin + location.pathname;
+
+  try {
+    await navigator.clipboard.writeText(url);
+
+    setMessage(
+      "status",
+      "Lien copié ! Colle-le dans un e-mail, SMS ou WhatsApp."
+    );
+  } catch {
+    prompt("Copie ce lien :", url);
+  }
+});
+
+/* =========================================
+   DEMARRAGE
+========================================= */
+
+createSettingsForm();
+applySettings();
+
+if (configured) {
+  loadSettings();
+  loadPhotos();
+} else {
+  setMessage(
+    "status",
+    "Configuration Supabase manquante."
+  );
+}
+
+</script>
+
+</body>
+</html>
