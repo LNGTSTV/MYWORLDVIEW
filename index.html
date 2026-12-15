@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>MY WORDVIEW | Private Gallery</title>
+
+<style>
+:root {
+  color-scheme: dark;
+  font-family: Arial, sans-serif;
+  background: #0b0b0d;
+  color: #f5f3ef;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header {
+  padding: 28px 5%;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.brand {
+  font: 28px Georgia, serif;
+  letter-spacing: 2px;
+}
+.brand small {
+  display: block;
+  font: 11px Arial, sans-serif;
+  letter-spacing: 3px;
+  color: #aaa;
+  margin-top: 8px;
+}
+main {
+  max-width: 1300px;
+  padding: 45px 22px;
+  margin: auto;
+}
+.eyebrow {
+  color: #d8b98b;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-size: 12px;
+}
+h1 {
+  font: clamp(42px, 6vw, 78px) Georgia, serif;
+  margin: 18px 0;
+}
+h2 { font: 30px Georgia, serif; }
+.lead {
+  color: #bbb;
+  line-height: 1.7;
+  max-width: 750px;
+}
+button {
+  background: #e4c69a;
+  border: 0;
+  border-radius: 5px;
+  padding: 11px 16px;
+  cursor: pointer;
+  color: #17130e;
+  font: inherit;
+}
+button.secondary {
+  background: #29292b;
+  border: 1px solid #555;
+  color: white;
+}
+button:disabled { opacity: .6; }
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #e4c69a;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 35px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(240px, 1fr)
+  );
+  gap: 18px;
+}
+.card {
+  padding: 0;
+  text-align: left;
+  background: #19191b;
+  color: white;
+  border: 1px solid #333;
+  overflow: hidden;
+}
+.card img {
+  width: 100%;
+  height: 250px;
+  object-fit: cover;
+  display: block;
+}
+.card .meta { padding: 15px; }
+.card strong {
+  display: block;
+  font: 22px Georgia, serif;
+}
+.card span {
+  display: block;
+  margin-top: 7px;
+  color: #aaa;
+}
+dialog {
+  width: min(950px, 96vw);
+  max-height: 90vh;
+  overflow: auto;
+  background: #19191b;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 8px;
+  padding: 24px;
+}
+dialog::backdrop { background: #000d; }
+.close { float: right; }
+.photo {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  object-fit: contain;
+  margin: 20px auto;
+}
+.row {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+input, textarea, select {
+  background: #29292b;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 5px;
+  padding: 11px;
+  width: 100%;
+  font: inherit;
+}
+textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+.panel {
+  border: 1px solid #444;
+  border-radius: 7px;
+  padding: 18px;
+  margin: 22px 0;
+}
+.comment, .manage-row {
+  border-top: 1px solid #444;
+  padding: 15px 0;
+}
+.comment p { white-space: pre-wrap; }
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.note {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.hidden { display: none !important; }
+#status, #adminStatus, #commentStatus {
+  color: #e4c69a;
+  white-space: pre-wrap;
+}
+footer {
+  text-align: center;
+  padding: 35px;
+  color: #888;
+  font-size: 12px;
+}
+@media(max-width:550px) {
+  main { padding: 30px 15px; }
+  .grid {
+    grid-template-columns: repeat(2, minmax(0,1fr));
+    gap: 9px;
+  }
+  .card img { height: 150px; }
+  .card strong { font-size: 17px; }
+  dialog { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <span id="siteName">MY WORDVIEW</span>
+    <small id="siteSubtitle">PHOTO JOURNAL</small>
+  </div>
+  <button id="adminBtn" class="secondary">
+    Espace photographe
+  </button>
+</header>
+
+<main>
+  <div id="tagline" class="eyebrow">
+    Travel • Moments • Encounters
+  </div>
+
+  <h1 id="heading">Le monde en images.</h1>
+
+  <p id="welcome" class="lead">
+    Welcome to my personal photo gallery.
+    Places, light, and moments to share.
+    Click on a photograph to discover its story
+    and leave a comment.
+  </p>
+
+  <div class="toolbar">
+    <select id="albumFilter">
+      <option value="">Tous les albums</option>
+    </select>
+    <button id="shareBtn" class="secondary">
+      Partager le lien
+    </button>
+  </div>
+
+  <div id="gallery" class="grid"></div>
+  <p id="status" role="status"></p>
+</main>
+
+<footer id="footerText">
+  © MY WORDVIEW • Galerie partagée par lien
+</footer>
+
+<dialog id="photoDialog">
+  <button class="secondary close" id="closePhoto">
+    Fermer ✕
+  </button>
+
+  <img id="largePhoto" class="photo" alt="">
+  <h2 id="photoHeading"></h2>
+  <p id="photoDescription" class="note"></p>
+
+  <h3 id="commentsTitle">Commentaires</h3>
+  <div id="comments"></div>
+
+  <form id="commentForm">
+    <div class="row">
+      <label for="visitorName">Votre prénom</label>
+      <input id="visitorName" maxlength="40" required>
+    </div>
+    <div class="row">
+      <label for="commentBody">Votre commentaire</label>
+      <textarea id="commentBody" maxlength="1000"
+                required></textarea>
+    </div>
+    <button id="publishComment">Publier mon commentaire</button>
+  </form>
+  <p id="commentStatus" role="status"></p>
+</dialog>
+
+<dialog id="adminDialog">
+  <button class="secondary close" id="closeAdmin">
+    Fermer ✕
+  </button>
+
+  <h2>Administration MY WORDVIEW</h2>
+
+  <section id="loginSection">
+    <form id="loginForm">
+      <div class="row">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" required>
+      </div>
+      <div class="row">
+        <label for="password">Mot de passe</label>
+        <input id="password" type="password" required>
+      </div>
+      <button>Se connecter</button>
+    </form>
+  </section>
+
+  <section id="adminSection" class="hidden">
+    <button id="logoutBtn" class="secondary">
+      Déconnexion
+    </button>
+
+    <div class="panel">
+      <h3>Modifier les textes du site</h3>
+      <form id="settingsForm">
+        <div id="settingsFields"></div>
+        <button>Enregistrer les textes</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h3>Ajouter des photographies</h3>
+      <form id="uploadForm">
+        <div class="row">
+          <label for="albumName">Nom de l'album</label>
+          <input id="albumName" value="Inde 2026"
+                 maxlength="100" required>
+        </div>
+        <div class="row">
+          <label for="newPhotoTitle">Titre de la photo</label>
+          <input id="newPhotoTitle" value="Un instant de voyage"
+                 maxlength="150" required>
+        </div>
+        <div class="row">
+          <label for="newDescription">Description</label>
+          <textarea id="newDescription"
+                    maxlength="2000"></textarea>
+        </div>
+        <div class="row">
+          <label for="photoFiles">Photographies</label>
+          <input id="photoFiles" type="file"
+                 accept="image/jpeg,image/png,image/webp"
+                 multiple required>
+        </div>
+        <button id="uploadBtn">Publier les photos</button>
+      </form>
+      <p class="note">
+        Aucune limite de poids imposée par le formulaire.
+        Les limites techniques de Supabase restent applicables.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h3>Gérer les photographies et les albums</h3>
+      <div id="managePhotos"></div>
+    </div>
+  </section>
+
+  <p id="adminStatus" role="status"></p>
+</dialog>
+
+<script>
+"use strict";
+
+/* CONFIGURATION */
+
+const CONFIG = {
+  url: "https://pochkhfuitnnyycaednd.supabase.co",
+  key: "REMPLACER_PAR_CLE_PUBLIQUE"
+};
+
+const configured =
+  CONFIG.url.startsWith("https://") &&
+  CONFIG.key.startsWith("sb_publishable_");
+
+const $ = id => document.getElementById(id);
+
+let photos = [];
+let selectedPhoto = null;
+let session = null;
+
+/* TEXTES MODIFIABLES */
+
+const defaults = {
+  siteName: "MY WORDVIEW",
+  siteSubtitle: "PHOTO JOURNAL",
+  tagline: "Travel • Moments • Encounters",
+  heading: "Le monde en images.",
+  welcome:
+    "Welcome to my personal photo gallery. " +
+    "Places, light, and moments to share. " +
+    "Click on a photograph to discover its story " +
+    "and leave a comment.",
+  footerText: "© MY WORDVIEW • Galerie partagée par lien",
+  adminBtn: "Espace photographe",
+  shareBtn: "Partager le lien",
+  commentsTitle: "Commentaires",
+  publishComment: "Publier mon commentaire"
+};
+
+const labels = {
+  siteName: "Nom du site",
+  siteSubtitle: "Sous-titre",
+  tagline: "Accroche",
+  heading: "Grand titre",
+  welcome: "Texte de bienvenue",
+  footerText: "Pied de page",
+  adminBtn: "Bouton administrateur",
+  shareBtn: "Bouton de partage",
+  commentsTitle: "Titre des commentaires",
+  publishComment: "Bouton de publication des commentaires"
+};
+
+let settings = { ...defaults };
+
+/* OUTILS */
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[c]
+  );
+}
+
+function errorMessage(error) {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function setMessage(id, text) {
+  $(id).textContent = text;
+}
+
+function headers(extra = {}) {
+  return {
+    apikey: CONFIG.key,
+    ...(session
+      ? { Authorization: "Bearer " + session.access_token }
+      : {}),
+    ...extra
+  };
+}
+
+async function api(path, options = {}) {
+  if (!configured) {
+    throw new Error("Clé publique Supabase manquante.");
+  }
+
+  const response = await fetch(CONFIG.url + path, {
+    ...options,
+    headers: headers({
+      "Content-Type": "application/json",
+      ...options.headers
+    })
+  });
+
+  const text = await response.text();
+
+  if (!response.ok) {
+    let detail = text;
+    try {
+      const data = JSON.parse(text);
+      detail = data.message || data.error_description || text;
+    } catch {}
+
+    throw new Error(
+      "HTTP " + response.status + " : " + detail
+    );
+  }
+
+  return text ? JSON.parse(text) : null;
+}
+
+function photoURL(path) {
+  return CONFIG.url +
+    "/storage/v1/object/public/photos/" +
+    path.split("/").map(encodeURIComponent).join("/");
+}
+
+/* TEXTES */
+
+function createSettingsForm() {
+  const container = $("settingsFields");
+
+  Object.keys(defaults).forEach(key => {
+    const row = document.createElement("div");
+    row.className = "row";
+
+    const label = document.createElement("label");
+    label.htmlFor = "edit_" + key;
+    label.textContent = labels[key];
+
+    const input = key === "welcome"
+      ? document.createElement("textarea")
+      : document.createElement("input");
+
+    input.id = "edit_" + key;
+    input.maxLength = key === "welcome" ? 2000 : 250;
+    input.required = true;
+
+    row.append(label, input);
+    container.append(row);
+  });
+}
+
+function applySettings() {
+  Object.keys(defaults).forEach(key => {
+    $(key).textContent = settings[key] ?? defaults[key];
+
+    const input = $("edit_" + key);
+    if (input) input.value = settings[key] ?? defaults[key];
+  });
+
+  document.title = settings.siteName + " | Private Gallery";
+}
+
+async function loadSettings() {
+  try {
+    const rows = await api(
+      "/rest/v1/site_settings?select=content&id=eq.1"
+    );
+
+    if (rows.length && rows[0].content) {
+      settings = { ...defaults, ...rows[0].content };
+    }
+
+    applySettings();
+  } catch (error) {
+    setMessage("status",
+      "Erreur de chargement des textes : " +
+      errorMessage(error));
+  }
+}
+
+$("settingsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const content = {};
+
+  Object.keys(defaults).forEach(key => {
+    content[key] = $("edit_" + key).value.trim();
+  });
+
+  if (Object.values(content).some(value => !value)) return;
+
+  try {
+    await api("/rest/v1/site_settings?id=eq.1", {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ content })
+    });
+
+    settings = content;
+    applySettings();
+
+    setMessage("adminStatus", "Textes enregistrés.");
+  } catch (error) {
+    setMessage("adminStatus", errorMessage(error));
+  }
+});
+
+/* GALERIE */
+
+async function loadPhotos() {
+  try {
+    photos = await api(
+      "/rest/v1/photos?select=*&order=created_at.desc"
+    );
+
+    renderGallery();
+    setMessage("status", "");
+  } catch (error) {
+    setMessage("status",
+      "Impossible de charger les photos : " +
+      errorMessage(error));
+  }
+}
+
+function renderGallery() {
+  const filter = $("albumFilter");
+  const current = filter.value;
+
+  const albums = [
+    ...new Set(photos.map(photo => photo.album))
+  ].sort();
+
+  filter.replaceChildren(new Option("Tous les albums", ""));
+
+  albums.forEach(album => {
+    filter.add(new Option(album, album));
+  });
+
+  filter.value = albums.includes(current) ? current : "";
+
+  const gallery = $("gallery");
+  gallery.replaceChildren();
+
+  const visible = photos.filter(photo =>
+    !filter.value || photo.album === filter.value
+  );
+
+  if (!visible.length) {
+    gallery.innerHTML = `
+      <div class="panel">
+        <h2>Votre galerie prend forme</h2>
+        <p>Les premières photographies apparaîtront ici.</p>
+      </div>
+    `;
+  }
+
+  visible.forEach(photo => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "card";
+
+    button.innerHTML = `
+      <img src="${escapeHTML(photoURL(photo.path))}"
+           alt="${escapeHTML(photo.title)}"
+           loading="lazy">
+      <div class="meta">
+        <strong>${escapeHTML(photo.title)}</strong>
+        <span>${escapeHTML(photo.album)}</span>
+      </div>
+    `;
+
+    button.addEventListener("click", () =>
+      openPhoto(photo.id));
+
+    gallery.append(button);
+  });
+
+  renderManagePhotos();
+}
+
+$("albumFilter").addEventListener("change", () => {
+  const selected = $("albumFilter").value;
+  renderGallery();
+  $("albumFilter").value = selected;
+});
+
+/* VISIONNEUSE */
+
+async function openPhoto(id) {
+  selectedPhoto = photos.find(photo => photo.id === id);
+  if (!selectedPhoto) return;
+
+  $("largePhoto").src = photoURL(selectedPhoto.path);
+  $("largePhoto").alt = selectedPhoto.title;
+  $("photoHeading").textContent = selectedPhoto.title;
+  $("photoDescription").textContent =
+    selectedPhoto.description || "";
+
+  $("photoDialog").showModal();
+  await loadComments();
+}
+
+$("closePhoto").addEventListener("click", () =>
+  $("photoDialog").close());
+
+/* COMMENTAIRES */
+
+async function loadComments() {
+  if (!selectedPhoto) return;
+
+  try {
+    const rows = await api(
+      "/rest/v1/comments?select=*" +
+      "&photo_id=eq." + encodeURIComponent(selectedPhoto.id) +
+      "&order=created_at.asc"
+    );
+
+    const container = $("comments");
+    container.replaceChildren();
+
+    if (!rows.length) {
+      container.innerHTML =
+        '<p class="note">Soyez le premier à commenter.</p>';
+    }
+
+    rows.forEach(comment => {
+      const box = document.createElement("div");
+      box.className = "comment";
+
+      box.innerHTML = `
+        <strong>${escapeHTML(comment.name)}</strong>
+        <small>
+          ${escapeHTML(
+            new Date(comment.created_at)
+              .toLocaleDateString("fr-FR")
+          )}
+        </small>
+        <p>${escapeHTML(comment.body)}</p>
+      `;
+
+      if (session) {
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "secondary";
+        remove.textContent = "Supprimer";
+
+        remove.onclick = async () => {
+          if (!confirm("Supprimer ce commentaire ?")) return;
+
+          try {
+            await api(
+              "/rest/v1/comments?id=eq." +
+              encodeURIComponent(comment.id),
+              { method: "DELETE" }
+            );
+
+            await loadComments();
+          } catch (error) {
+            setMessage("commentStatus",
+              errorMessage(error));
+          }
+        };
+
+        box.append(remove);
+      }
+
+      container.append(box);
+    });
+  } catch (error) {
+    setMessage("commentStatus", errorMessage(error));
+  }
+}
+
+$("commentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!selectedPhoto) return;
+
+  const name = $("visitorName").value.trim();
+  const body = $("commentBody").value.trim();
+
+  if (!name || !body) return;
+
+  const button = $("publishComment");
+  button.disabled = true;
+
+  try {
+    await api("/rest/v1/comments", {
+      method: "POST",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({
+        photo_id: selectedPhoto.id,
+        name,
+        body
+      })
+    });
+
+    $("commentBody").value = "";
+    setMessage("commentStatus", "Commentaire publié.");
+    await loadComments();
+  } catch (error) {
+    setMessage("commentStatus",
+      "Publication impossible : " + errorMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* ADMINISTRATION */
+
+$("adminBtn").addEventListener("click", () => {
+  $("adminDialog").showModal();
+});
+
+$("closeAdmin").addEventListener("click", () => {
+  $("adminDialog").close();
+});
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  setMessage("adminStatus", "Connexion en cours...");
+
+  try {
+    const result = await api(
+      "/auth/v1/token?grant_type=password",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          email: $("email").value.trim(),
+          password: $("password").value
+        })
+      }
+    );
+
+    if (!result.access_token) {
+      throw new Error("Session invalide.");
+    }
+
+    session = result;
+
+    const allowed = await api(
+      "/rest/v1/rpc/is_site_admin",
+      {
+        method: "POST",
+        body: "{}"
+      }
+    );
+
+    if (allowed !== true) {
+      throw new Error("Compte non autorisé.");
+    }
+
+    $("password").value = "";
+    $("loginSection").classList.add("hidden");
+    $("adminSection").classList.remove("hidden");
+
+    setMessage("adminStatus", "Connexion réussie.");
+    renderManagePhotos();
+
+  } catch (error) {
+    session = null;
+    setMessage("adminStatus",
+      "Connexion refusée : " + errorMessage(error));
+  }
+});
+
+$("logoutBtn").addEventListener("click", () => {
+  session = null;
+  $("adminSection").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+  setMessage("adminStatus", "Déconnecté.");
+});
+
+/* AJOUT DE PHOTOS */
+
+$("uploadForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (!session) return;
+
+  const files = [...$("photoFiles").files];
+  const album = $("albumName").value.trim();
+  const title = $("newPhotoTitle").value.trim();
+  const description = $("newDescription").value.trim();
+
+  const button = $("uploadBtn");
+  button.disabled = true;
+
+  let uploaded = 0;
+
+  try {
+    for (const file of files) {
+      if (![
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+      ].includes(file.type)) {
+        throw new Error("Format non accepté : " + file.name);
+      }
+
+      const id = crypto.randomUUID();
+      const safeName = file.name.replace(
+        /[^a-zA-Z0-9._-]/g, "_"
+      );
+
+      const path =
+        session.user.id + "/" + id + "-" + safeName;
+
+      setMessage("adminStatus",
+        "Transfert " + (uploaded + 1) +
+        "/" + files.length + " : " + file.name);
+
+      const upload = await fetch(
+        CONFIG.url +
+        "/storage/v1/object/photos/" +
+        path.split("/").map(encodeURIComponent).join("/"),
+        {
+          method: "POST",
+          headers: headers({
+            "Content-Type": file.type,
+            "x-upsert": "false"
+          }),
+          body: file
+        }
+      );
+
+      if (!upload.ok) {
+        throw new Error(
+          "Transfert impossible : " + await upload.text()
+        );
+      }
+
+      await api("/rest/v1/photos", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          id,
+          album,
+          title: files.length === 1 ? title : file.name,
+          description,
+          path
+        })
+      });
+
+      uploaded++;
+    }
+
+    $("uploadForm").reset();
+    $("albumName").value = album;
+
+    await loadPhotos();
+
+    setMessage("adminStatus",
+      uploaded + " photographie(s) publiée(s).");
+
+  } catch (error) {
+    setMessage("adminStatus",
+      uploaded + " photographie(s) publiée(s). " +
+      errorMessage(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+/* MODIFICATION ET SUPPRESSION DES PHOTOS */
+
+function renderManagePhotos() {
+  if (!session) return;
+
+  const container = $("managePhotos");
+  container.replaceChildren();
+
+  if (!photos.length) {
+    container.innerHTML =
+      '<p class="note">Aucune photographie.</p>';
+  }
+
+  photos.forEach(photo => {
+    const row = document.createElement("div");
+    row.className = "manage-row";
+
+    const fields = {};
+    const definitions = [
+      ["album", "Album", 100],
+      ["title", "Titre", 150],
+      ["description", "Description", 2000]
+    ];
+
+    definitions.forEach(([key, label, max]) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "row";
+
+      const caption = document.createElement("label");
+      caption.textContent = label;
+
+      const input = key === "description"
+        ? document.createElement("textarea")
+        : document.createElement("input");
+
+      input.value = photo[key] || "";
+      input.maxLength = max;
+
+      wrapper.append(caption, input);
+      row.append(wrapper);
+
+      fields[key] = input;
+    });
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = "Enregistrer";
+
+    save.onclick = async () => {
+      const changes = {
+        album: fields.album.value.trim(),
+        title: fields.title.value.trim(),
+        description: fields.description.value.trim()
+      };
+
+      if (!changes.album || !changes.title) return;
+
+      try {
+        await api(
+          "/rest/v1/photos?id=eq." +
+          encodeURIComponent(photo.id),
+          {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify(changes)
+          }
+        );
+
+        await loadPhotos();
+        setMessage("adminStatus", "Photo modifiée.");
+      } catch (error) {
+        setMessage("adminStatus", errorMessage(error));
+      }
+    };
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "secondary";
+    remove.textContent = "Supprimer";
+
+    remove.onclick = async () => {
+      if (!confirm("Supprimer cette photo ?")) return;
+
+      try {
+        const response = await fetch(
+          CONFIG.url +
+          "/storage/v1/object/photos/" +
+          photo.path.split("/")
+            .map(encodeURIComponent).join("/"),
+          {
+            method: "DELETE",
+            headers: headers()
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+
+        await api(
+          "/rest/v1/photos?id=eq." +
+          encodeURIComponent(photo.id),
+          { method: "DELETE" }
+        );
+
+        await loadPhotos();
+        setMessage("adminStatus", "Photo supprimée.");
+      } catch (error) {
+        setMessage("adminStatus", errorMessage(error));
+      }
+    };
+
+    actions.append(save, remove);
+    row.append(actions);
+    container.append(row);
+  });
+}
+
+/* PARTAGE */
+
+$("shareBtn").addEventListener("click", async () => {
+  if (location.protocol === "file:") {
+    setMessage("status",
+      "Publie d'abord le site sur GitHub Pages.");
+    return;
+  }
+
+  const url = location.origin + location.pathname;
+
+  try {
+    await navigator.clipboard.writeText(url);
+    setMessage("status",
+      "Lien copié ! Colle-le dans un e-mail, " +
+      "SMS ou WhatsApp.");
+  } catch {
+    prompt("Copie ce lien :", url);
+  }
+});
+
+/* DEMARRAGE */
+
+createSettingsForm();
+applySettings();
+
+if (configured) {
+  loadSettings();
+  loadPhotos();
+} else {
+  setMessage("status",
+    "Configuration Supabase nécessaire : " +
+    "renseigne la clé publique dans index.html.");
+}
+</script>
+
+</body>
+</html>
