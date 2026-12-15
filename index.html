@@ -1,11 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
-
 <title>MY WORDVIEW | Private Gallery</title>
 
 <style>
@@ -16,13 +14,8 @@
   color: #f5f3ef;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
+* { box-sizing: border-box; }
+body { margin: 0; }
 
 header {
   padding: 28px 5%;
@@ -61,14 +54,12 @@ main {
 }
 
 h1 {
-  font: clamp(42px, 6vw, 78px) Georgia, serif;
-  margin: 18px 0;
+  font: clamp(42px,6vw,78px) Georgia,serif;
   font-weight: normal;
+  margin: 18px 0;
 }
 
-h2 {
-  font: 30px Georgia, serif;
-}
+h2 { font: 30px Georgia,serif; }
 
 .lead {
   color: #bbb;
@@ -102,6 +93,7 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
   outline: 2px solid #e4c69a;
+  outline-offset: 2px;
 }
 
 .toolbar {
@@ -111,12 +103,12 @@ select:focus-visible {
   margin: 35px 0;
 }
 
-/* GALERIE : UNE SEULE COLONNE */
+/* GALERIE */
 
 .gallery {
   display: flex;
   flex-direction: column;
-  gap: 65px;
+  gap: 60px;
 }
 
 .card {
@@ -126,8 +118,6 @@ select:focus-visible {
   border-radius: 6px;
   overflow: hidden;
 }
-
-/* PHOTOS SANS RECADRAGE */
 
 .photo-button {
   display: block;
@@ -169,12 +159,10 @@ select:focus-visible {
   font-size: 14px;
 }
 
+/* COMMENTAIRES */
+
 .comments-area {
   padding: 20px;
-}
-
-.comments-list {
-  margin: 15px 0;
 }
 
 .comment {
@@ -247,14 +235,12 @@ select:focus-visible {
   object-fit: contain;
 }
 
-.close {
-  float: right;
-}
+.close { float: right; }
 
 /* ADMINISTRATION */
 
 #adminDialog {
-  width: min(950px, 96vw);
+  width: min(950px,96vw);
   max-height: 90vh;
   overflow: auto;
   background: #19191b;
@@ -274,9 +260,7 @@ select:focus-visible {
   margin: 15px 0;
 }
 
-input,
-textarea,
-select {
+input, textarea, select {
   background: #29292b;
   color: white;
   border: 1px solid #555;
@@ -315,12 +299,9 @@ textarea {
   line-height: 1.6;
 }
 
-.hidden {
-  display: none !important;
-}
+.hidden { display: none !important; }
 
-#status,
-#adminStatus {
+#status, #adminStatus {
   color: #e4c69a;
   white-space: pre-wrap;
 }
@@ -332,23 +313,11 @@ footer {
   font-size: 12px;
 }
 
-@media (max-width: 550px) {
-  main {
-    padding: 30px 12px;
-  }
-
-  .gallery {
-    gap: 35px;
-  }
-
-  .photo-actions,
-  .comments-area {
-    padding: 14px;
-  }
-
-  #adminDialog {
-    padding: 14px;
-  }
+@media(max-width:550px) {
+  main { padding: 30px 12px; }
+  .gallery { gap: 35px; }
+  .photo-actions, .comments-area { padding: 14px; }
+  #adminDialog { padding: 14px; }
 }
 </style>
 </head>
@@ -367,7 +336,6 @@ footer {
 </header>
 
 <main>
-
   <div id="tagline" class="eyebrow">
     Travel • Moments • Encounters
   </div>
@@ -392,19 +360,14 @@ footer {
   </div>
 
   <div id="gallery" class="gallery"></div>
-
   <p id="status" role="status"></p>
-
 </main>
 
 <footer id="footerText">
   © MY WORDVIEW • Galerie partagée par lien
 </footer>
 
-<!-- AFFICHAGE PLEIN ECRAN -->
-
 <dialog id="photoDialog">
-
   <button id="closePhoto"
           class="secondary close"
           type="button">
@@ -416,13 +379,9 @@ footer {
          class="fullscreen-photo"
          alt="Photographie agrandie">
   </div>
-
 </dialog>
 
-<!-- ADMINISTRATION -->
-
 <dialog id="adminDialog">
-
   <button id="closeAdmin"
           class="secondary close"
           type="button">
@@ -432,9 +391,7 @@ footer {
   <h2>Administration MY WORDVIEW</h2>
 
   <section id="loginSection">
-
     <form id="loginForm">
-
       <div class="row">
         <label for="email">Adresse e-mail</label>
         <input id="email" type="email" required>
@@ -446,39 +403,29 @@ footer {
       </div>
 
       <button type="submit">Se connecter</button>
-
     </form>
-
   </section>
 
   <section id="adminSection" class="hidden">
-
-    <button id="logoutBtn"
-            class="secondary"
-            type="button">
+    <button id="logoutBtn" class="secondary" type="button">
       Déconnexion
     </button>
 
     <div class="panel">
-
       <h3>Modifier les textes du site</h3>
 
       <form id="settingsForm">
         <div id="settingsFields"></div>
         <button type="submit">Enregistrer les textes</button>
       </form>
-
     </div>
 
     <div class="panel">
-
       <h3>Ajouter des photographies</h3>
 
       <form id="uploadForm">
-
         <div class="row">
           <label for="albumName">Nom de l'album</label>
-
           <input id="albumName"
                  value="Inde 2026"
                  maxlength="100"
@@ -487,7 +434,6 @@ footer {
 
         <div class="row">
           <label for="photoFiles">Photographies</label>
-
           <input id="photoFiles"
                  type="file"
                  accept="image/jpeg,image/png,image/webp"
@@ -498,37 +444,27 @@ footer {
         <button id="uploadBtn" type="submit">
           Publier les photos
         </button>
-
       </form>
 
       <p class="note">
         Les nouvelles photographies sont optimisées
         à 2 560 pixels maximum sur leur côté le plus long.
-        Les proportions sont conservées.
       </p>
-
     </div>
 
     <div class="panel">
-
       <h3>Gérer les photographies et les albums</h3>
-
       <div id="managePhotos"></div>
-
     </div>
-
   </section>
 
   <p id="adminStatus" role="status"></p>
-
 </dialog>
 
 <script>
 "use strict";
 
-/* =========================================
-   CONFIGURATION SUPABASE
-========================================= */
+/* CONFIGURATION SUPABASE */
 
 const CONFIG = {
   url: "https://gavfdcomhtdshqdeyxkl.supabase.co",
@@ -544,9 +480,7 @@ const $ = id => document.getElementById(id);
 let photos = [];
 let session = null;
 
-/* =========================================
-   TEXTES PERSONNALISABLES
-========================================= */
+/* TEXTES PERSONNALISABLES */
 
 const defaults = {
   siteName: "MY WORDVIEW",
@@ -580,9 +514,7 @@ const labels = {
 
 let settings = { ...defaults };
 
-/* =========================================
-   OUTILS
-========================================= */
+/* OUTILS */
 
 function escapeHTML(value) {
   return String(value ?? "").replace(
@@ -604,7 +536,8 @@ function errorMessage(error) {
 }
 
 function setMessage(id, text) {
-  $(id).textContent = text;
+  const element = $(id);
+  if (element) element.textContent = text;
 }
 
 function headers(extra = {}) {
@@ -654,9 +587,7 @@ function photoURL(path) {
     path.split("/").map(encodeURIComponent).join("/");
 }
 
-/* =========================================
-   IDENTIFIANT VISITEUR
-========================================= */
+/* IDENTIFIANT VISITEUR */
 
 function visitorId() {
   let id = localStorage.getItem("mywordview_visitor");
@@ -669,9 +600,7 @@ function visitorId() {
   return id;
 }
 
-/* =========================================
-   TEXTES
-========================================= */
+/* TEXTES */
 
 function createSettingsForm() {
   const container = $("settingsFields");
@@ -697,17 +626,26 @@ function createSettingsForm() {
   });
 }
 
+/* CORRECTION : NE PLUS BLOQUER SUR UN ELEMENT ABSENT */
+
 function applySettings() {
   Object.keys(defaults).forEach(key => {
-    $(key).textContent = settings[key] ?? defaults[key];
+    const element = $(key);
+
+    if (element) {
+      element.textContent = settings[key] ?? defaults[key];
+    }
 
     const input = $("edit_" + key);
+
     if (input) {
       input.value = settings[key] ?? defaults[key];
     }
   });
 
-  document.title = settings.siteName + " | Private Gallery";
+  document.title =
+    (settings.siteName || "MY WORDVIEW") +
+    " | Private Gallery";
 }
 
 async function loadSettings() {
@@ -721,6 +659,7 @@ async function loadSettings() {
     }
 
     applySettings();
+    renderGallery();
   } catch (error) {
     setMessage(
       "status",
@@ -750,6 +689,7 @@ $("settingsForm").addEventListener("submit", async event => {
 
     settings = content;
     applySettings();
+    renderGallery();
 
     setMessage("adminStatus", "Textes enregistrés.");
   } catch (error) {
@@ -757,9 +697,7 @@ $("settingsForm").addEventListener("submit", async event => {
   }
 });
 
-/* =========================================
-   PHOTOS
-========================================= */
+/* PHOTOS */
 
 async function loadPhotos() {
   try {
@@ -768,7 +706,6 @@ async function loadPhotos() {
     );
 
     renderGallery();
-
     setMessage("status", "");
   } catch (error) {
     setMessage(
@@ -779,9 +716,7 @@ async function loadPhotos() {
   }
 }
 
-/* =========================================
-   J'AIME
-========================================= */
+/* J'AIME */
 
 async function loadLikes(photoId, countElement, button) {
   try {
@@ -790,8 +725,7 @@ async function loadLikes(photoId, countElement, button) {
       "&photo_id=eq." + encodeURIComponent(photoId)
     );
 
-    countElement.textContent =
-      rows.length + " J'aime";
+    countElement.textContent = rows.length + " J'aime";
 
     const liked = rows.some(
       row => row.visitor_id === visitorId()
@@ -799,11 +733,7 @@ async function loadLikes(photoId, countElement, button) {
 
     button.classList.toggle("liked", liked);
     button.disabled = liked;
-
-    button.setAttribute(
-      "aria-pressed",
-      liked ? "true" : "false"
-    );
+    button.setAttribute("aria-pressed", String(liked));
   } catch (error) {
     countElement.textContent = "J'aime indisponible";
   }
@@ -821,16 +751,14 @@ async function likePhoto(photoId, countElement, button) {
         visitor_id: visitorId()
       })
     });
-
-    await loadLikes(photoId, countElement, button);
   } catch (error) {
-    await loadLikes(photoId, countElement, button);
+    console.warn("Mention J'aime :", errorMessage(error));
   }
+
+  await loadLikes(photoId, countElement, button);
 }
 
-/* =========================================
-   TELECHARGEMENT
-========================================= */
+/* TELECHARGEMENT */
 
 async function downloadPhoto(photo, button) {
   button.disabled = true;
@@ -843,7 +771,6 @@ async function downloadPhoto(photo, button) {
     }
 
     const blob = await response.blob();
-
     const url = URL.createObjectURL(blob);
 
     const link = document.createElement("a");
@@ -862,9 +789,7 @@ async function downloadPhoto(photo, button) {
   }
 }
 
-/* =========================================
-   COMMENTAIRES DIRECTEMENT SOUS LES PHOTOS
-========================================= */
+/* COMMENTAIRES SOUS LES PHOTOS */
 
 function createCommentsArea(photo) {
   const area = document.createElement("section");
@@ -874,7 +799,6 @@ function createCommentsArea(photo) {
   heading.textContent = settings.commentsTitle;
 
   const list = document.createElement("div");
-  list.className = "comments-list";
 
   const form = document.createElement("form");
   form.className = "comment-form";
@@ -1003,15 +927,12 @@ function createCommentsArea(photo) {
   });
 
   area.append(heading, list, form, status);
-
   refreshComments();
 
   return area;
 }
 
-/* =========================================
-   GALERIE EN UNE SEULE COLONNE
-========================================= */
+/* GALERIE */
 
 function renderGallery() {
   const filter = $("albumFilter");
@@ -1050,8 +971,6 @@ function renderGallery() {
     const card = document.createElement("article");
     card.className = "card";
 
-    /* PHOTO */
-
     const imageButton = document.createElement("button");
     imageButton.type = "button";
     imageButton.className = "photo-button";
@@ -1072,8 +991,6 @@ function renderGallery() {
       $("photoDialog").showModal();
     };
 
-    /* ACTIONS */
-
     const actions = document.createElement("div");
     actions.className = "photo-actions";
 
@@ -1081,10 +998,6 @@ function renderGallery() {
     likeButton.type = "button";
     likeButton.className = "like-button";
     likeButton.textContent = "❤️ J'aime";
-    likeButton.setAttribute(
-      "aria-label",
-      "J'aime cette photographie"
-    );
 
     const count = document.createElement("span");
     count.className = "like-count";
@@ -1103,8 +1016,6 @@ function renderGallery() {
 
     actions.append(likeButton, count, download);
 
-    /* COMMENTAIRES */
-
     const comments = createCommentsArea(photo);
 
     card.append(imageButton, actions, comments);
@@ -1116,13 +1027,9 @@ function renderGallery() {
   renderManagePhotos();
 }
 
-$("albumFilter").addEventListener("change", () => {
-  renderGallery();
-});
+$("albumFilter").addEventListener("change", renderGallery);
 
-/* =========================================
-   PLEIN ECRAN
-========================================= */
+/* PLEIN ECRAN */
 
 $("closePhoto").addEventListener("click", () => {
   $("photoDialog").close();
@@ -1132,19 +1039,15 @@ $("photoDialog").addEventListener("close", () => {
   $("largePhoto").removeAttribute("src");
 });
 
-/* =========================================
-   OPTIMISATION DES IMAGES
-========================================= */
+/* OPTIMISATION DES PHOTOS */
 
 async function optimizeImage(file) {
   const bitmap = await createImageBitmap(file);
 
   try {
-    const maxSize = 2560;
-
     const ratio = Math.min(
       1,
-      maxSize / Math.max(bitmap.width, bitmap.height)
+      2560 / Math.max(bitmap.width, bitmap.height)
     );
 
     const width = Math.max(
@@ -1169,31 +1072,27 @@ async function optimizeImage(file) {
 
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = "high";
-
     context.drawImage(bitmap, 0, 0, width, height);
 
-    const blob = await new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       canvas.toBlob(
-        result => result
-          ? resolve(result)
+        blob => blob
+          ? resolve(blob)
           : reject(new Error("Conversion impossible.")),
         "image/jpeg",
         0.88
       );
     });
-
-    return blob;
   } finally {
     bitmap.close();
   }
 }
 
-/* =========================================
-   ADMINISTRATION
-========================================= */
+/* ADMINISTRATION */
 
 $("adminBtn").addEventListener("click", () => {
   $("adminDialog").showModal();
+  setMessage("adminStatus", "");
 });
 
 $("closeAdmin").addEventListener("click", () => {
@@ -1242,9 +1141,7 @@ $("loginForm").addEventListener("submit", async event => {
 
     setMessage("adminStatus", "Connexion réussie.");
 
-    renderManagePhotos();
     renderGallery();
-
   } catch (error) {
     session = null;
 
@@ -1266,9 +1163,7 @@ $("logoutBtn").addEventListener("click", () => {
   renderGallery();
 });
 
-/* =========================================
-   AJOUT DE PHOTOS
-========================================= */
+/* AJOUT DE PHOTOS */
 
 $("uploadForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -1299,17 +1194,10 @@ $("uploadForm").addEventListener("submit", async event => {
       );
 
       const optimized = await optimizeImage(file);
-
       const id = crypto.randomUUID();
 
       const path =
         session.user.id + "/" + id + ".jpg";
-
-      setMessage(
-        "adminStatus",
-        "Transfert " + (uploaded + 1) +
-        "/" + files.length
-      );
 
       const upload = await fetch(
         CONFIG.url +
@@ -1353,7 +1241,6 @@ $("uploadForm").addEventListener("submit", async event => {
       "adminStatus",
       uploaded + " photographie(s) publiée(s)."
     );
-
   } catch (error) {
     setMessage(
       "adminStatus",
@@ -1365,9 +1252,7 @@ $("uploadForm").addEventListener("submit", async event => {
   }
 });
 
-/* =========================================
-   GESTION DES PHOTOS ET ALBUMS
-========================================= */
+/* GESTION DES PHOTOS */
 
 function renderManagePhotos() {
   if (!session) return;
@@ -1410,18 +1295,12 @@ function renderManagePhotos() {
           {
             method: "PATCH",
             headers: { Prefer: "return=minimal" },
-            body: JSON.stringify({
-              album: newAlbum
-            })
+            body: JSON.stringify({ album: newAlbum })
           }
         );
 
         await loadPhotos();
-
-        setMessage(
-          "adminStatus",
-          "Album modifié."
-        );
+        setMessage("adminStatus", "Album modifié.");
       } catch (error) {
         setMessage("adminStatus", errorMessage(error));
       }
@@ -1474,9 +1353,7 @@ function renderManagePhotos() {
   });
 }
 
-/* =========================================
-   PARTAGE
-========================================= */
+/* PARTAGE */
 
 $("shareBtn").addEventListener("click", async () => {
   if (location.protocol === "file:") {
@@ -1501,9 +1378,7 @@ $("shareBtn").addEventListener("click", async () => {
   }
 });
 
-/* =========================================
-   DEMARRAGE
-========================================= */
+/* DEMARRAGE */
 
 createSettingsForm();
 applySettings();
@@ -1519,6 +1394,5 @@ if (configured) {
 }
 
 </script>
-
 </body>
 </html>
