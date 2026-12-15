@@ -113,21 +113,28 @@ select:focus-visible {
   margin: 35px 0;
 }
 
-/* GALERIE */
+/* =====================================
+   GALERIE VERTICALE : UNE SEULE COLONNE
+===================================== */
 
 .gallery {
-  display: flex;
-  flex-direction: column;
-  gap: 60px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  width: 100%;
 }
 
 .card {
+  display: block;
   width: 100%;
+  min-width: 0;
   background: #151517;
   border: 1px solid #333;
   border-radius: 6px;
   overflow: hidden;
 }
+
+/* PHOTOGRAPHIES SANS RECADRAGE */
 
 .photo-button {
   display: block;
@@ -143,6 +150,8 @@ select:focus-visible {
   height: auto;
   object-fit: contain;
 }
+
+/* ACTIONS SOUS LES PHOTOS */
 
 .photo-actions {
   display: flex;
@@ -194,8 +203,6 @@ select:focus-visible {
   white-space: pre-wrap;
   line-height: 1.5;
 }
-
-/* FORMULAIRE MASQUE PAR DEFAUT */
 
 .comment-form {
   display: grid;
@@ -343,13 +350,26 @@ footer {
   font-size: 12px;
 }
 
+/* AFFICHAGE SMARTPHONE */
+
 @media(max-width:550px) {
+
   main {
     padding: 30px 12px;
   }
 
   .gallery {
-    gap: 35px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+  }
+
+  .card {
+    width: 100%;
+  }
+
+  .photo-button img {
+    width: 100%;
+    height: auto;
   }
 
   .photo-actions,
@@ -539,7 +559,9 @@ footer {
 <script>
 "use strict";
 
-/* CONFIGURATION SUPABASE */
+/* =========================================
+   CONFIGURATION SUPABASE
+========================================= */
 
 const CONFIG = {
   url: "https://gavfdcomhtdshqdeyxkl.supabase.co",
@@ -555,7 +577,9 @@ const $ = id => document.getElementById(id);
 let photos = [];
 let session = null;
 
-/* TEXTES PERSONNALISABLES */
+/* =========================================
+   TEXTES PERSONNALISABLES
+========================================= */
 
 const defaults = {
   siteName: "MY WORDVIEW",
@@ -589,20 +613,9 @@ const labels = {
 
 let settings = { ...defaults };
 
-/* OUTILS */
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    })[c]
-  );
-}
+/* =========================================
+   OUTILS
+========================================= */
 
 function errorMessage(error) {
   return error instanceof Error
@@ -612,7 +625,10 @@ function errorMessage(error) {
 
 function setMessage(id, text) {
   const element = $(id);
-  if (element) element.textContent = text;
+
+  if (element) {
+    element.textContent = text;
+  }
 }
 
 function headers(extra = {}) {
@@ -626,6 +642,7 @@ function headers(extra = {}) {
 }
 
 async function api(path, options = {}) {
+
   if (!configured) {
     throw new Error("Configuration Supabase manquante.");
   }
@@ -641,6 +658,7 @@ async function api(path, options = {}) {
   const text = await response.text();
 
   if (!response.ok) {
+
     let detail = text;
 
     try {
@@ -662,9 +680,12 @@ function photoURL(path) {
     path.split("/").map(encodeURIComponent).join("/");
 }
 
-/* IDENTIFIANT VISITEUR */
+/* =========================================
+   IDENTIFIANT VISITEUR
+========================================= */
 
 function visitorId() {
+
   let id = localStorage.getItem("mywordview_visitor");
 
   if (!id) {
@@ -675,9 +696,12 @@ function visitorId() {
   return id;
 }
 
-/* TEXTES */
+/* =========================================
+   TEXTES
+========================================= */
 
 function createSettingsForm() {
+
   const container = $("settingsFields");
 
   Object.keys(defaults).forEach(key => {
@@ -727,6 +751,7 @@ function applySettings() {
 }
 
 async function loadSettings() {
+
   try {
 
     const rows = await api(
@@ -738,7 +763,6 @@ async function loadSettings() {
     }
 
     applySettings();
-
     renderGallery();
 
   } catch (error) {
@@ -753,6 +777,7 @@ async function loadSettings() {
 }
 
 $("settingsForm").addEventListener("submit", async event => {
+
   event.preventDefault();
 
   const content = {};
@@ -785,13 +810,17 @@ $("settingsForm").addEventListener("submit", async event => {
   }
 });
 
-/* PHOTOS */
+/* =========================================
+   CHARGEMENT DES PHOTOS
+   ORDRE CHRONOLOGIQUE CROISSANT
+========================================= */
 
 async function loadPhotos() {
+
   try {
 
     photos = await api(
-      "/rest/v1/photos?select=*&order=created_at.desc"
+      "/rest/v1/photos?select=*&order=created_at.asc,id.asc"
     );
 
     renderGallery();
@@ -809,9 +838,12 @@ async function loadPhotos() {
   }
 }
 
-/* J'AIME */
+/* =========================================
+   J'AIME
+========================================= */
 
 async function loadLikes(photoId, countElement, button) {
+
   try {
 
     const rows = await api(
@@ -827,6 +859,7 @@ async function loadLikes(photoId, countElement, button) {
 
     button.classList.toggle("liked", liked);
     button.disabled = liked;
+
     button.setAttribute("aria-pressed", String(liked));
 
   } catch (error) {
@@ -863,7 +896,9 @@ async function likePhoto(photoId, countElement, button) {
   await loadLikes(photoId, countElement, button);
 }
 
-/* COMMENTAIRES SOUS LES PHOTOS */
+/* =========================================
+   COMMENTAIRES
+========================================= */
 
 function createCommentsArea(photo) {
 
@@ -879,14 +914,10 @@ function createCommentsArea(photo) {
   status.className = "comment-status";
   status.setAttribute("role", "status");
 
-  /* BOUTON COMMENTER */
-
   const toggle = document.createElement("button");
   toggle.type = "button";
   toggle.className = "comment-toggle";
   toggle.textContent = "💬 Commenter";
-
-  /* FORMULAIRE MASQUE */
 
   const form = document.createElement("form");
   form.className = "comment-form";
@@ -910,7 +941,7 @@ function createCommentsArea(photo) {
 
   form.append(name, body, submit);
 
-  /* OUVRIR OU FERMER LE FORMULAIRE */
+  toggle.setAttribute("aria-expanded", "false");
 
   toggle.addEventListener("click", () => {
 
@@ -932,10 +963,6 @@ function createCommentsArea(photo) {
     }
 
   });
-
-  toggle.setAttribute("aria-expanded", "false");
-
-  /* CHARGEMENT DES COMMENTAIRES */
 
   async function refreshComments() {
 
@@ -1022,8 +1049,6 @@ function createCommentsArea(photo) {
     }
   }
 
-  /* PUBLICATION */
-
   form.addEventListener("submit", async event => {
 
     event.preventDefault();
@@ -1053,8 +1078,6 @@ function createCommentsArea(photo) {
 
       await refreshComments();
 
-      /* REFERMER LE FORMULAIRE */
-
       form.hidden = true;
       toggle.textContent = "💬 Commenter";
       toggle.setAttribute("aria-expanded", "false");
@@ -1079,7 +1102,9 @@ function createCommentsArea(photo) {
   return area;
 }
 
-/* GALERIE */
+/* =========================================
+   GALERIE : PHOTO 1, PHOTO 2, PHOTO 3...
+========================================= */
 
 function renderGallery() {
 
@@ -1101,6 +1126,7 @@ function renderGallery() {
   filter.value = albums.includes(current) ? current : "";
 
   const gallery = $("gallery");
+
   gallery.replaceChildren();
 
   const visible = photos.filter(photo =>
@@ -1111,28 +1137,31 @@ function renderGallery() {
 
     const empty = document.createElement("div");
     empty.className = "panel";
+
     empty.textContent =
       "Les premières photographies apparaîtront ici.";
 
     gallery.append(empty);
   }
 
+  /* CHAQUE PHOTO EST AJOUTEE SOUS LA PRECEDENTE */
+
   visible.forEach(photo => {
 
     const card = document.createElement("article");
     card.className = "card";
 
-    /* PHOTO */
-
     const imageButton = document.createElement("button");
     imageButton.type = "button";
     imageButton.className = "photo-button";
+
     imageButton.setAttribute(
       "aria-label",
       "Agrandir la photographie"
     );
 
     const image = document.createElement("img");
+
     image.src = photoURL(photo.path);
     image.alt = "Photographie de la galerie";
     image.loading = "lazy";
@@ -1146,8 +1175,6 @@ function renderGallery() {
       $("photoDialog").showModal();
 
     };
-
-    /* ACTIONS : J'AIME UNIQUEMENT */
 
     const actions = document.createElement("div");
     actions.className = "photo-actions";
@@ -1165,8 +1192,6 @@ function renderGallery() {
       likePhoto(photo.id, count, likeButton);
 
     actions.append(likeButton, count);
-
-    /* COMMENTAIRES */
 
     const comments = createCommentsArea(photo);
 
@@ -1186,7 +1211,9 @@ $("albumFilter").addEventListener(
   renderGallery
 );
 
-/* PLEIN ECRAN */
+/* =========================================
+   PLEIN ECRAN
+========================================= */
 
 $("closePhoto").addEventListener("click", () => {
   $("photoDialog").close();
@@ -1196,7 +1223,9 @@ $("photoDialog").addEventListener("close", () => {
   $("largePhoto").removeAttribute("src");
 });
 
-/* OPTIMISATION DES PHOTOS */
+/* =========================================
+   OPTIMISATION DES PHOTOS
+========================================= */
 
 async function optimizeImage(file) {
 
@@ -1254,7 +1283,9 @@ async function optimizeImage(file) {
   }
 }
 
-/* ADMINISTRATION */
+/* =========================================
+   ADMINISTRATION
+========================================= */
 
 $("adminBtn").addEventListener("click", () => {
 
@@ -1342,7 +1373,9 @@ $("logoutBtn").addEventListener("click", () => {
 
 });
 
-/* AJOUT DE PHOTOS */
+/* =========================================
+   AJOUT DE PHOTOS
+========================================= */
 
 $("uploadForm").addEventListener("submit", async event => {
 
@@ -1445,7 +1478,9 @@ $("uploadForm").addEventListener("submit", async event => {
   }
 });
 
-/* GESTION DES PHOTOS */
+/* =========================================
+   GESTION DES PHOTOS
+========================================= */
 
 function renderManagePhotos() {
 
@@ -1576,7 +1611,9 @@ function renderManagePhotos() {
   });
 }
 
-/* PARTAGE */
+/* =========================================
+   PARTAGE
+========================================= */
 
 $("shareBtn").addEventListener("click", async () => {
 
@@ -1608,7 +1645,9 @@ $("shareBtn").addEventListener("click", async () => {
   }
 });
 
-/* DEMARRAGE */
+/* =========================================
+   DEMARRAGE
+========================================= */
 
 createSettingsForm();
 applySettings();
