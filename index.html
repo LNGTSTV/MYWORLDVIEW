@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow,noarchive">
+
 <title>MY WORDVIEW | Private Gallery</title>
 
 <style>
@@ -172,7 +173,9 @@ select:focus-visible {
   padding: 12px 0;
 }
 
-.comment strong { color: #e4c69a; }
+.comment strong {
+  color: #e4c69a;
+}
 
 .comment small {
   color: #999;
@@ -220,7 +223,9 @@ dialog {
   padding: 24px;
 }
 
-dialog::backdrop { background: #000d; }
+dialog::backdrop {
+  background: #000d;
+}
 
 #photoDialog {
   width: 100vw;
@@ -311,7 +316,49 @@ textarea {
   line-height: 1.6;
 }
 
-.hidden { display: none !important; }
+.hidden {
+  display: none !important;
+}
+
+/* MINIATURES ADMINISTRATION */
+
+.admin-photo-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.admin-thumbnail {
+  width: 100px;
+  height: 75px;
+  object-fit: contain;
+  background: #101012;
+  border: 1px solid #444;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.admin-photo-details {
+  min-width: 0;
+}
+
+.admin-photo-name {
+  font-size: 14px;
+  font-weight: bold;
+  color: #f5f3ef;
+  overflow-wrap: anywhere;
+}
+
+.admin-photo-album {
+  margin-top: 6px;
+  color: #aaa;
+  font-size: 12px;
+}
+
+.admin-album-input {
+  margin-bottom: 12px;
+}
 
 footer {
   text-align: center;
@@ -333,6 +380,15 @@ footer {
   .photo-actions { padding: 10px; }
   .comments-area { padding: 0 12px 14px; }
   #adminDialog { padding: 14px; }
+
+  .admin-thumbnail {
+    width: 80px;
+    height: 65px;
+  }
+
+  .admin-photo-info {
+    gap: 10px;
+  }
 }
 </style>
 </head>
@@ -486,8 +542,8 @@ footer {
       <h3>Organiser les photographies</h3>
 
       <p class="note">
-        Utilise les flèches pour modifier l'ordre
-        d'affichage des photographies.
+        Utilise les miniatures et les flèches pour modifier
+        l'ordre d'affichage des photographies.
       </p>
 
       <div id="managePhotos"></div>
@@ -1392,7 +1448,7 @@ async function movePhoto(photo, direction) {
   }
 }
 
-/* GESTION DES PHOTOS */
+/* GESTION DES PHOTOS AVEC MINIATURES */
 
 function renderManagePhotos() {
   if (!session) return;
@@ -1403,16 +1459,43 @@ function renderManagePhotos() {
   if (!photos.length) {
     container.innerHTML =
       '<p class="note">Aucune photographie.</p>';
+    return;
   }
 
   photos.forEach(photo => {
     const row = document.createElement("div");
     row.className = "manage-row";
 
-    const label = document.createElement("p");
-    label.textContent = photo.title;
+    /* MINIATURE ET NOM DU FICHIER */
+
+    const info = document.createElement("div");
+    info.className = "admin-photo-info";
+
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "admin-thumbnail";
+    thumbnail.src = photoURL(photo.path);
+    thumbnail.alt = "Miniature de " + photo.title;
+    thumbnail.loading = "lazy";
+    thumbnail.decoding = "async";
+
+    const details = document.createElement("div");
+    details.className = "admin-photo-details";
+
+    const filename = document.createElement("div");
+    filename.className = "admin-photo-name";
+    filename.textContent = photo.title;
+
+    const albumLabel = document.createElement("div");
+    albumLabel.className = "admin-photo-album";
+    albumLabel.textContent = "Album : " + photo.album;
+
+    details.append(filename, albumLabel);
+    info.append(thumbnail, details);
+
+    /* MODIFICATION DE L'ALBUM */
 
     const album = document.createElement("input");
+    album.className = "admin-album-input";
     album.value = photo.album;
     album.maxLength = 100;
     album.setAttribute(
@@ -1420,8 +1503,12 @@ function renderManagePhotos() {
       "Album de " + photo.title
     );
 
+    /* BOUTONS D'ACTION */
+
     const actions = document.createElement("div");
     actions.className = "actions";
+
+    /* MONTER OU DESCENDRE */
 
     for (const [symbol, delta] of [
       ["↑", -1],
@@ -1431,11 +1518,15 @@ function renderManagePhotos() {
       button.type = "button";
       button.className = "secondary";
       button.textContent = symbol;
-      button.title = delta < 0 ? "Monter" : "Descendre";
+      button.title = delta < 0
+        ? "Monter la photo"
+        : "Descendre la photo";
 
       button.onclick = () => movePhoto(photo, delta);
       actions.append(button);
     }
+
+    /* MODIFIER L'ALBUM */
 
     const save = document.createElement("button");
     save.type = "button";
@@ -1462,6 +1553,8 @@ function renderManagePhotos() {
         setMessage("adminStatus", errorMessage(error));
       }
     };
+
+    /* SUPPRIMER */
 
     const remove = document.createElement("button");
     remove.type = "button";
@@ -1501,7 +1594,7 @@ function renderManagePhotos() {
     };
 
     actions.append(save, remove);
-    row.append(label, album, actions);
+    row.append(info, album, actions);
     container.append(row);
   });
 }
